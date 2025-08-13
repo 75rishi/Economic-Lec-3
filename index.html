@@ -1,0 +1,1532 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Aurangzeb Quiz Application</title>
+    <style>
+        /* General Reset and Base Styles */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', 'Poppins', sans-serif;
+            min-height: 100vh;
+            transition: background 0.5s ease;
+            overflow-x: hidden;
+        }
+
+        /* First Page Styles */
+        #startPage {
+            height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            background-color: #000;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+      .box {
+    background: linear-gradient(45deg, rgb(218, 0, 171), rgb(0, 255, 191), rgb(255, 221, 0), rgb(218, 0, 171));
+    background-size: 400% 400%;
+    padding: 8px 50px;
+    font-size: 2.1rem;
+    font-weight: 700;
+    font-family: 'Tangerine', cursive;
+    color: black;
+    box-shadow: 0 0 50px rgb(0, 255, 191);
+    outline: 4px solid black;
+    outline-offset: 5px;
+    cursor: pointer;
+    border-radius: 10px;
+    text-align: center;
+    white-space: nowrap;
+    overflow: hidden;
+    animation: gradientFlow 5s ease infinite, pulse 1s infinite;
+    transition: background 0.5s ease, box-shadow 0.3s ease;
+}
+
+@keyframes gradientFlow {
+    0% { background-position: 0% 50%; }
+    50% { background-position: 100% 50%; }
+    100% { background-position: 0% 50%; }
+}
+
+.box:hover {
+    background: linear-gradient(45deg, rgb(0, 255, 255), rgb(255, 0, 255), rgb(255, 255, 0), rgb(0, 255, 255));
+    background-size: 400% 400%;
+    box-shadow: 0 0 50px rgb(255, 0, 255);
+}
+
+        .box:hover {
+            background-color: rgb(56, 255, 242);
+            box-shadow: 0 0 80px yellow;
+            outline-color: rgb(0, 255, 102);
+        }
+
+        @keyframes pulse {
+            0% { box-shadow: 0 0 50px rgb(0, 255, 0); }
+            50% { box-shadow: 0 0 100px rgb(255, 0, 0); }
+            100% { box-shadow: 0 0 50px rgb(104, 61, 82); }
+        }
+
+        .loading-text {
+            position: relative;
+            font-family: 'Allura', cursive;
+            background: linear-gradient(90deg, rgb(255, 0, 0), #0ff, #00f) -1810% / 114%;
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            font: 900 clamp(2em, 6vw, 4em) 'Allura', cursive;
+            animation: shimmer 2s linear infinite, glitch 2s infinite;
+        }
+
+        @keyframes shimmer {
+            to { background-position: 100%; }
+        }
+
+        @keyframes glitch {
+            0%, 100% { transform: none; opacity: 1; }
+            92% { transform: translateX(-1px) skew(0deg); opacity: 0.9; }
+            94% { transform: translateX(2px) skew(-2deg); opacity: 1; }
+            96% { transform: translateX(-1px) skew(1deg); opacity: 0.95; }
+            98% { transform: translateX(1px) skew(-1deg); opacity: 1; }
+        }
+
+        /* Quiz Page Styles */
+        #quizPage {
+            background: linear-gradient(135deg, #452c4753, #13a155);
+            color: #000000;
+            position: relative;
+            min-height: 100vh;
+            display: none;
+        }
+
+        .container {
+            max-width: 800px;
+            margin: auto;
+            padding: 20px;
+        }
+
+       .card {
+    background: linear-gradient(135deg, #91b9d8, #83b1a8, #b8afed);
+    border-radius: 12px;
+    box-shadow: 0 4px 12px rgb(183, 56, 56);
+    padding: 20px;
+    margin-bottom: 30px;
+    transition: transform 0.2s;
+}
+
+
+        .card:hover {
+            transform: translateY(-2px);
+        }
+
+        .question {
+            font-size: 1.2rem;
+            font-weight: 600;
+            margin-bottom: 10px;
+        }
+
+        .question .en {
+            font-size: 1.1rem;
+            font-weight: 500;
+            color: #000000;
+            margin-top: 5px;
+        }
+
+        .options button {
+            display: block;
+            width: 100%;
+            text-align: left;
+            padding: 10px;
+            margin: 5px 0;
+            border: 3px solid #000;
+            border-radius: 8px;
+            background: #9cb7cf;
+            cursor: pointer;
+            font-size: 1.1rem;
+            transition: background 0.4s ease, transform 0.1s, border-color 0.4s ease, box-shadow 0.2s;
+            position: relative;
+            overflow: hidden;
+            color: #000;
+        }
+
+        .options button:hover {
+            background: #f4ff1f;
+            border-color: #9d00ff;
+            transform: scale(1.05);
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+        }
+
+        .options button.correct {
+            background: #6cff5e !important;
+            border-color: #ae00ff !important;
+            cursor: default;
+            color: #000 !important;
+             font-weight: bold;
+        }
+
+        .options button.wrong {
+            background: #b51010 !important;
+            border-color: #000 !important;
+            cursor: default;
+            color: #000 !important;
+        }
+
+        .options button.disabled {
+            pointer-events: none;
+            color: #000;
+        }
+
+        .options button::after {
+            content: '';
+            position: absolute;
+            background: rgb(212, 51, 51);
+            border-radius: 50%;
+            width: 0;
+            height: 0;
+            transform: translate(-50%, -50%);
+            pointer-events: none;
+        }
+
+        .options button:active::after {
+            animation: ripple 0.6s ease-out;
+        }
+
+        @keyframes ripple {
+            to { width: 300px; height: 300px; opacity: 0; }
+        }
+
+        .controls {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 15px;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        .controls button {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 1rem;
+            font-weight: bold;
+            background: linear-gradient(45deg, #4311e8, #ff00dd, #cbd6db, #4311e8);
+            background-size: 400% 400%;
+            animation: flowGradient 5s ease infinite;
+            transition: transform 0.3s ease, box-shadow 0.5s ease;
+            color: #000;
+        }
+
+        .controls button:hover {
+            transform: scale(1.05) translateY(-2px);
+            box-shadow: 0 0 15px rgba(0, 255, 0, 0.8);
+        }
+
+        @keyframes flowGradient {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+
+        .explanation {
+            margin-top: 10px;
+            padding: 10px;
+            background: #89b2f4;
+            border-left: 4px solid #000000;
+            font-size: 0.95rem;
+            animation: slideDown 0.4s ease;
+            opacity: 0;
+            transform: translateY(-10px);
+            font-weight: bold;
+        }
+
+        .explanation.active {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        @keyframes slideDown {
+            from { opacity: 0; transform: translateY(-10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .progress {
+            height: 8px;
+            background: #fff;
+            border-radius: 5px;
+            overflow: hidden;
+            margin-bottom: 15px;
+            position: relative;
+        }
+
+        .progress-bar {
+            height: 8px;
+            background: linear-gradient(90deg, #18ff03d6, #ff2802);
+            width: 0%;
+            transition: width 0.3s ease;
+        }
+
+        .progress-circle {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: #3e5a52;
+            position: absolute;
+            top: -16px;
+            right: -20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #fff;
+            font-size: 0.8rem;
+            transform: scale(0);
+            animation: grow 0.5s ease forwards;
+        }
+
+        @keyframes grow {
+            to { transform: scale(1); }
+        }
+
+        #timerContainer {
+            position: fixed;
+            top: 10px;
+            right: 10px;
+            background: rgba(255, 255, 255, 0.85);
+            padding: 10px 15px;
+            border-radius: 8px;
+            box-shadow: 0 0 6px rgba(0, 0, 0, 0.2);
+            font-weight: 600;
+            color: #000;
+            z-index: 9999;
+            user-select: none;
+            min-width: 180px;
+            text-align: center;
+        }
+
+        #timerContainer.hidden {
+            visibility: hidden;
+        }
+
+        #timerBar {
+            width: 100%;
+            height: 10px;
+            background: #ddd;
+            border-radius: 5px;
+            overflow: hidden;
+            margin-top: 5px;
+        }
+
+        #timerBarFill {
+            height: 100%;
+            background: #ff4444;
+            width: 100%;
+            transition: width 1s linear, background 1s ease;
+        }
+
+        /* Dashboard Page Styles */
+        #dashboardPage {
+            background: linear-gradient(45deg, #a1c4fd, #c2e9fb, #d4fc79);
+            background-size: 600% 400%;
+            animation: flow 5s ease-in-out infinite;
+            padding: 40px;
+            display: none;
+        }
+
+        .dashboard-container {
+            max-width: 1200px;
+            margin: auto;
+            background: rgba(255, 255, 255, 0.2);
+            backdrop-filter: blur(15px);
+            padding: 40px;
+            border-radius: 25px;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+            animation: slideUpContainer 1.2s ease-in-out;
+        }
+
+        @keyframes slideUpContainer {
+            from { transform: translateY(50px); opacity: 0; }
+            to { transform: translateY(0); opacity: 1; }
+        }
+
+        .dashboard-container h2 {
+            text-align: center;
+            font-size: 36px;
+            margin-bottom: 30px;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.2);
+            animation: bounceIn 1s ease-in-out;
+        }
+
+        @keyframes bounceIn {
+            0% { transform: scale(0.8); opacity: 0; }
+            60% { transform: scale(1.1); opacity: 1; }
+            100% { transform: scale(1); }
+        }
+
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+            gap: 30px;
+            padding: 20px 0;
+        }
+
+        .dash-box {
+            border: 4px solid rgba(0, 0, 0, 0.3);
+            border-radius: 20px;
+            padding: 25px;
+            text-align: center;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.2);
+            transition: transform 0.3s ease, box-shadow 0.3s ease, filter 0.3s ease;
+            background-size: 800% 600%;
+            animation: waveFlow 6s ease-in-out infinite, floatUpDown 3s ease-in-out infinite;
+            position: relative;
+            overflow: hidden;
+        }
+
+        @keyframes floatUpDown {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-15px); }
+        }
+
+        @keyframes waveFlow {
+            0% { background-position: 0% 50%; filter: brightness(1) saturate(1); }
+            25% { background-position: 50% 55%; filter: brightness(1.3) saturate(1.3); }
+            50% { background-position: 100% 50%; filter: brightness(1.5) saturate(1.4); }
+            75% { background-position: 50% 45%; filter: brightness(1.3) saturate(1.2); }
+            100% { background-position: 0% 50%; filter: brightness(1) saturate(1); }
+        }
+
+        .dash-box::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: linear-gradient(-45deg, rgba(112, 201, 239, 0.15), rgba(109, 184, 121, 0.181), rgb(0, 0, 0));
+            animation: waveLine 6s ease-in-out infinite;
+            transform: rotate(45deg);
+            z-index: 0;
+            filter: drop-shadow(0 0 6px rgba(35, 218, 185, 0.6));
+        }
+
+        @keyframes waveLine {
+            0% { transform: rotate(45deg) translateX(120%) scale(0.85); opacity: 0.35; }
+            25% { transform: rotate(45deg) translateX(60%) scale(1); opacity: 0.65; }
+            50% { transform: rotate(45deg) translateX(-60%) scale(1.25); opacity: 1; }
+            75% { transform: rotate(25deg) translateX(30%) scale(1); opacity: 0.7; }
+            100% { transform: rotate(45deg) translateX(120%) scale(0.85); opacity: 0.35; }
+        }
+
+        .dash-box h4, .dash-box p {
+            position: relative;
+            z-index: 1;
+            color: #000;
+            font-weight: bold;
+        }
+
+        .dash-box:nth-child(1) { background: linear-gradient(45deg, #ff6b6b, #ff9f43, #feca57); animation-delay: 0s; }
+        .dash-box:nth-child(2) { background: linear-gradient(45deg, #1dd1a1, #00d2d3, #54a0ff); animation-delay: 0.2s; }
+        .dash-box:nth-child(3) { background: linear-gradient(45deg, #ff4d4d, #ff793f, #ffcc99); animation-delay: 0.4s; }
+        .dash-box:nth-child(4) { background: linear-gradient(45deg, #40f752, #706fd3, #9980fa); animation-delay: 0.6s; }
+        .dash-box:nth-child(5) { background: linear-gradient(45deg, #ff9ff3, #feca57, #1dd1a1); animation-delay: 0.8s; }
+        .dash-box:nth-child(6) { background: linear-gradient(45deg, #54a0ff, #00d2d3, #ff6b6b); animation-delay: 1s; }
+        .dash-box:nth-child(7) { background: linear-gradient(45deg, #ffcc99, #ff4d4d, #9980fa); animation-delay: 1.2s; }
+        .dash-box:nth-child(8) { background: linear-gradient(45deg, #706fd3, #ff9ff3, #ff793f); animation-delay: 1.4s; }
+        .dash-box:nth-child(9) { background: linear-gradient(45deg, #feca57, #4834d4, #54a0ff); animation-delay: 1.6s; }
+        .dash-box:nth-child(10) { background: linear-gradient(45deg, #00d2d3, #ff6b6b, #ffcc99); animation-delay: 1.8s; }
+        .dash-box:nth-child(11) { background: linear-gradient(45deg, #ff793f, #1dd1a1, #706fd3); animation-delay: 2s; }
+        .dash-box:nth-child(12) { background: linear-gradient(45deg, #9980fa, #ff6b6b, #feca57); animation-delay: 2.2s; }
+        .dash-box:nth-child(13) { background: linear-gradient(45deg, #54a0ff, #ffcc99, #ff4d4d); animation-delay: 2.4s; }
+        .dash-box:nth-child(14) { background: linear-gradient(45deg, #ff9ff3, #00d2d3, #4834d4); animation-delay: 2.6s; }
+        .dash-box:nth-child(15) { background: linear-gradient(45deg, #feca57, #ff793f, #1dd1a1); animation-delay: 2.8s; }
+        .dash-box:nth-child(16) { background: linear-gradient(45deg, #706fd3, #ff6b6b, #54a0ff); animation-delay: 3s; }
+        .dash-box:nth-child(17) { background: linear-gradient(45deg, #ff4d4d, #9980fa, #00d2d3); animation-delay: 3.2s; }
+        .dash-box:nth-child(18) { background: linear-gradient(45deg, #ffcc99, #ff9ff3, #4834d4); animation-delay: 3.4s; }
+        .dash-box:nth-child(19) { background: linear-gradient(45deg, #1dd1a1, #ff793f, #706fd3); animation-delay: 3.6s; }
+        .dash-box:nth-child(20) { background: linear-gradient(45deg, #54a0ff, #feca57, #ff6b6b); animation-delay: 3.8s; }
+        .dash-box:nth-child(21) { background: linear-gradient(45deg, #9980fa, #ff4d4d, #00d2d3); animation-delay: 4s; }
+        .dash-box:nth-child(22) { background: linear-gradient(45deg, #ff9ff3, #ffcc99, #ff793f); animation-delay: 4.2s; }
+        .dash-box:nth-child(23) { background: linear-gradient(45deg, #4834d4, #1dd1a1, #54a0ff); animation-delay: 4.4s; }
+        .dash-box:nth-child(24) { background: linear-gradient(45deg, #ff6b6b, #706fd3, #ff4d4d); animation-delay: 4.6s; }
+        .dash-box:nth-child(25) { background: linear-gradient(45deg, #00d2d3, #ff9ff3, #feca57); animation-delay: 4.8s; }
+        .dash-box:nth-child(26) { background: linear-gradient(45deg, #ffcc99, #54a0ff, #9980fa); animation-delay: 5s; }
+        .dash-box:nth-child(27) { background: linear-gradient(45deg, #ff793f, #ff6b6b, #1dd1a1); animation-delay: 5.2s; }
+        .dash-box:nth-child(28) { background: linear-gradient(45deg, #706fd3, #ff4d4d, #00d2d3); animation-delay: 5.4s; }
+        .dash-box:nth-child(29) { background: linear-gradient(45deg, #feca57, #9980fa, #ff9ff3); animation-delay: 5.6s; }
+        .dash-box:nth-child(30) { background: linear-gradient(45deg, #54a0ff, #ff793f, #ff6b6b); animation-delay: 5.8s; }
+
+        .dash-box:hover {
+            transform: scale(1.15) translateY(-10px);
+            box-shadow: 0 8px 30px rgba(0, 0, 0, 0.4);
+            filter: brightness(1.3);
+        }
+
+        .dash-box h4 {
+            margin: 0;
+            font-size: 18px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .dash-box p {
+            font-size: 28px;
+            margin: 12px 0 0;
+        }
+
+        .back-button {
+            display: block;
+            margin: 20px auto;
+            padding: 10px 20px;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 1rem;
+            font-weight: bold;
+            background: linear-gradient(45deg, #4311e8, #ff00dd, #cbd6db, #4311e8);
+            background-size: 400% 400%;
+            animation: flowGradient 5s ease infinite;
+            color: #000;
+        }
+
+        .back-button:hover {
+            transform: scale(1.05);
+            box-shadow: 0 0 15px rgba(0, 255, 0, 0.8);
+        }
+
+        #restartModal {
+            display: none;
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background: white;
+            padding: 20px;
+            border: 1px solid black;
+            z-index: 1000;
+            max-height: 80vh;
+            overflow-y: auto;
+        }
+
+        @media (max-width: 768px) {
+            .container, .dashboard-container {
+                padding: 20px;
+            }
+            .grid {
+                grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+                gap: 20px;
+            }
+            .dash-box p {
+                font-size: 24px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Start Page -->
+    <div id="startPage">
+        <div class="box" onclick="goToQuizPage()">Start</div>
+        <div class="loading-text">Lucky</div>
+    </div>
+
+    <!-- Quiz Page -->
+    <div id="quizPage">
+        <div id="timerContainer">
+            <div>Total Time: <span id="totalTime">00:00</span></div>
+            <div id="timerBar"><div id="timerBarFill"></div></div>
+        </div>
+        <div class="container" id="quizContainer">
+            <h1>Economic Lec 3</h1>
+            <div id="score"></div>
+            <div class="progress">
+                <div class="progress-bar" id="progressBar"></div>
+                <div class="progress-circle" id="progressCircle">0%</div>
+            </div>
+            <div id="quiz"></div>
+            <div class="controls">
+                <button class="submit" onclick="submitQuiz()">Submit</button>
+                <button class="restart" onclick="openRestartModal()">Restart</button>
+                <button class="dashboard" onclick="goToDashboard()">Show Dashboard</button>
+            </div>
+            <select id="languageToggle" onchange="toggleLanguage()">
+                <option value="hi">हिन्दी</option>
+                <option value="en">English</option>
+                <option value="both">Both</option>
+            </select>
+            <div id="restartModal">
+                <h2>Select Questions to Restart</h2>
+                <div id="questionCheckboxes"></div>
+                <button onclick="applyRestart()">Apply</button>
+                <button onclick="closeModal()">Cancel</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Dashboard Page -->
+    <div id="dashboardPage">
+        <div class="dashboard-container">
+            <h2>🎓 Quiz Result Dashboard</h2>
+            <div class="grid" id="dashboardGrid"></div>
+            <button class="back-button" onclick="goToQuizPage()">Back to Quiz</button>
+        </div>
+    </div>
+
+    <script>
+        const questions = 
+        [
+    // Fact-based Questions (Easy)
+    {
+        "level": "Fact-based (Easy)",
+        "q": "भारत में राष्ट्रीय आय का अनुमान लगाने वाले पहले व्यक्ति कौन थे?",
+        "q_en": "Who was the first person to estimate India's national income?",
+        "options": ["प्रोफेसर वी.के.आर.वी. राव", "दादाभाई नौरोजी", "प्रोफेसर पी.सी. महालनोबिस", "सर रिचर्ड स्टोन"],
+        "options_en": ["Professor V.K.R.V. Rao", "Dadabhai Naoroji", "Professor P.C. Mahalanobis", "Sir Richard Stone"],
+        "answer": 1,
+        "explanation": "नोट्स के अनुसार, दादाभाई नौरोजी ने 1867-68 में भारत की राष्ट्रीय आय का पहला अनुमान लगाया था।",
+        "explanation_en": "According to the notes, Dadabhai Naoroji was the first to estimate India's national income in 1867-68."
+    },
+    {
+        "q": "दादाभाई नौरोजी ने भारत की राष्ट्रीय आय का अनुमान कितना लगाया था?",
+        "q_en": "What was the estimated national income of India according to Dadabhai Naoroji?",
+        "options": ["340 करोड़ रुपये", "225 करोड़ रुपये", "8710 करोड़ रुपये", "4340 करोड़ रुपये"],
+        "options_en": ["340 crore rupees", "225 crore rupees", "8710 crore rupees", "4340 crore rupees"],
+        "answer": 0,
+        "explanation": "नोट्स में उल्लेख है कि दादाभाई नौरोजी ने राष्ट्रीय आय का अनुमान 340 करोड़ रुपये लगाया था।",
+        "explanation_en": "The notes mention that Dadabhai Naoroji estimated the national income at 340 crore rupees."
+    },
+    {
+        "q": "दादाभाई नौरोजी ने अपनी पुस्तक में राष्ट्रीय आय का अनुमान प्रकाशित किया। उस पुस्तक का नाम क्या था?",
+        "q_en": "In which book did Dadabhai Naoroji publish his estimate of national income?",
+        "options": ["पॉवर्टी एंड अन-ब्रिटिश रूल इन इंडिया", "इंडिया टुडे", "इकोनॉमिक हिस्ट्री ऑफ इंडिया", "वेल्थ ऑफ नेशन्स"],
+        "options_en": ["Poverty and Un-British Rule in India", "India Today", "Economic History of India", "Wealth of Nations"],
+        "answer": 0,
+        "explanation": "नोट्स के अनुसार, दादाभाई नौरोजी ने अपने अनुमान को अपनी पुस्तक 'पॉवर्टी एंड अन-ब्रिटिश रूल इन इंडिया' में प्रकाशित किया।",
+        "explanation_en": "According to the notes, Dadabhai Naoroji published his estimates in the book 'Poverty and Un-British Rule in India.'"
+    },
+    {
+        "q": "भारत की राष्ट्रीय आय का पहला वैज्ञानिक अनुमान किसने लगाया था?",
+        "q_en": "Who made the first scientific estimate of India's national income?",
+        "options": ["दादाभाई नौरोजी", "प्रोफेसर वी.के.आर.वी. राव", "प्रोफेसर पी.सी. महालनोबिस", "सर रिचर्ड स्टोन"],
+        "options_en": ["Dadabhai Naoroji", "Professor V.K.R.V. Rao", "Professor P.C. Mahalanobis", "Sir Richard Stone"],
+        "answer": 1,
+        "explanation": "नोट्स में कहा गया है कि प्रोफेसर वी.के.आर.वी. राव ने 1931-32 में भारत की राष्ट्रीय आय का पहला वैज्ञानिक अनुमान लगाया था।",
+        "explanation_en": "The notes state that Professor V.K.R.V. Rao made the first scientific estimate of India's national income in 1931-32."
+    },
+    {
+        "q": "राष्ट्रीय आय समिति (NIC) की स्थापना कब हुई थी?",
+        "q_en": "When was the National Income Committee (NIC) established?",
+        "options": ["1947", "1949", "1951", "1955"],
+        "options_en": ["1947", "1949", "1951", "1955"],
+        "answer": 1,
+        "explanation": "नोट्स के अनुसार, राष्ट्रीय आय समिति (NIC) की स्थापना 1949 में हुई थी।",
+        "explanation_en": "According to the notes, the National Income Committee (NIC) was established in 1949."
+    },
+    {
+        "q": "राष्ट्रीय आय समिति (NIC) के पहले अध्यक्ष कौन थे?",
+        "q_en": "Who was the first chairman of the National Income Committee (NIC)?",
+        "options": ["प्रोफेसर वी.के.आर.वी. राव", "प्रोफेसर पी.सी. महालनोबिस", "प्रोफेसर डी.आर. गाडगिल", "सर रिचर्ड स्टोन"],
+        "options_en": ["Professor V.K.R.V. Rao", "Professor P.C. Mahalanobis", "Professor D.R. Gadgil", "Sir Richard Stone"],
+        "answer": 1,
+        "explanation": "नोट्स में उल्लेख है कि प्रोफेसर पी.सी. महालनोबिस राष्ट्रीय आय समिति के अध्यक्ष थे।",
+        "explanation_en": "The notes mention that Professor P.C. Mahalanobis was the chairman of the National Income Committee."
+    },
+    {
+        "q": "राष्ट्रीय आय समिति की पहली रिपोर्ट पर हस्ताक्षर कब किए गए?",
+        "q_en": "When was the first report of the National Income Committee signed?",
+        "options": ["15 अप्रैल 1951", "14 फरवरी 1954", "26 दिसंबर 1950", "23 जनवरी 1951"],
+        "options_en": ["15 April 1951", "14 February 1954", "26 December 1950", "23 January 1951"],
+        "answer": 0,
+        "explanation": "नोट्स के अनुसार, राष्ट्रीय आय समिति की पहली रिपोर्ट पर 15 अप्रैल 1951 को हस्ताक्षर किए गए।",
+        "explanation_en": "According to the notes, the first report of the National Income Committee was signed on 15 April 1951."
+    },
+    {
+        "q": "राष्ट्रीय आय समिति की पहली रिपोर्ट में 1948-49 के लिए भारत की राष्ट्रीय आय कितनी थी?",
+        "q_en": "According to the first report of the National Income Committee, what was India's national income for 1948-49?",
+        "options": ["340 करोड़ रुपये", "8710 करोड़ रुपये", "225 करोड़ रुपये", "4340 करोड़ रुपये"],
+        "options_en": ["340 crore rupees", "8710 crore rupees", "225 crore rupees", "4340 crore rupees"],
+        "answer": 1,
+        "explanation": "नोट्स में कहा गया है कि पहली रिपोर्ट में 1948-49 के लिए राष्ट्रीय आय 8710 करोड़ रुपये थी।",
+        "explanation_en": "The notes state that the first report estimated the national income for 1948-49 at 8710 crore rupees."
+    },
+    {
+        "q": "केंद्रीय सांख्यिकी कार्यालय (CSO) ने भारत की राष्ट्रीय आय का अनुमान लगाना कब शुरू किया?",
+        "q_en": "When did the Central Statistical Office (CSO) start estimating India's national income?",
+        "options": ["1949", "1951", "1955", "1953"],
+        "options_en": ["1949", "1951", "1955", "1953"],
+        "answer": 2,
+        "explanation": "नोट्स के अनुसार, CSO ने 1955 में भारत की राष्ट्रीय आय का अनुमान लगाना शुरू किया।",
+        "explanation_en": "According to the notes, the CSO began estimating India's national income in 1955."
+    },
+    {
+        "q": "पहला राष्ट्रीय लेखा मानक कब जारी किया गया?",
+        "q_en": "When was the first National Accounts Standard issued?",
+        "options": ["1953", "1968", "1993", "2008"],
+        "options_en": ["1953", "1968", "1993", "2008"],
+        "answer": 0,
+        "explanation": "नोट्स में उल्लेख है कि पहला राष्ट्रीय लेखा मानक 1953 में जारी किया गया था।",
+        "explanation_en": "The notes mention that the first National Accounts Standard was issued in 1953."
+    },
+    {
+        "q": "राष्ट्रीय सांख्यिकी कार्यालय (NSO) का गठन कब हुआ?",
+        "q_en": "When was the National Statistical Office (NSO) formed?",
+        "options": ["23 मई 2019", "15 अप्रैल 1951", "14 फरवरी 1954", "1 अप्रैल 2015"],
+        "options_en": ["23 May 2019", "15 April 1951", "14 February 1954", "1 April 2015"],
+        "answer": 0,
+        "explanation": "नोट्स के अनुसार, CSO और NSSO का विलय 23 मई 2019 को हुआ और NSO का गठन हुआ।",
+        "explanation_en": "According to the notes, the merger of CSO and NSSO took place on 23 May 2019, forming the NSO."
+    },
+    {
+        "q": "सर रिचर्ड स्टोन को किस वर्ष नोबेल पुरस्कार से सम्मानित किया गया?",
+        "q_en": "In which year was Sir Richard Stone awarded the Nobel Prize?",
+        "options": ["1978", "1953", "1982", "1968"],
+        "options_en": ["1978", "1953", "1982", "1968"],
+        "answer": 0,
+        "explanation": "नोट्स में उल्लेख है कि सर रिचर्ड स्टोन को 1978 में नोबेल पुरस्कार मिला।",
+        "explanation_en": "The notes mention that Sir Richard Stone was awarded the Nobel Prize in 1978."
+    },
+    {
+        "q": "भारत का विशेष आर्थिक क्षेत्र (EEZ) कितने वर्ग किलोमीटर में फैला हुआ है?",
+        "q_en": "What is the area of India's Exclusive Economic Zone (EEZ)?",
+        "options": ["2.37 मिलियन वर्ग किलोमीटर", "1.37 मिलियन वर्ग किलोमीटर", "3.37 मिलियन वर्ग किलोमीटर", "4.37 मिलियन वर्ग किलोमीटर"],
+        "options_en": ["2.37 million square kilometers", "1.37 million square kilometers", "3.37 million square kilometers", "4.37 million square kilometers"],
+        "answer": 0,
+        "explanation": "नोट्स के अनुसार, भारत का EEZ लगभग 2.37 मिलियन वर्ग किलोमीटर में फैला हुआ है।",
+        "explanation_en": "According to the notes, India's EEZ spans approximately 2.37 million square kilometers."
+    },
+    {
+        "q": "प्रादेशिक समुद्र कितने समुद्री मील तक फैला होता है?",
+        "q_en": "How far does the territorial sea extend?",
+        "options": ["12 समुद्री मील", "24 समुद्री मील", "200 समुद्री मील", "100 समुद्री मील"],
+        "options_en": ["12 nautical miles", "24 nautical miles", "200 nautical miles", "100 nautical miles"],
+        "answer": 0,
+        "explanation": "नोट्स में कहा गया है कि प्रादेशिक समुद्र आधार रेखा से 12 समुद्री मील तक फैला होता है।",
+        "explanation_en": "The notes state that the territorial sea extends up to 12 nautical miles from the baseline."
+    },
+    {
+        "q": "विशेष आर्थिक क्षेत्र (EEZ) की शुरुआत कहाँ से होती है?",
+        "q_en": "Where does the Exclusive Economic Zone (EEZ) begin?",
+        "options": ["प्रादेशिक समुद्र के अंत से", "आधार रेखा से", "सट्टनिहित क्षेत्र से", "अंतरराष्ट्रीय जल से"],
+        "options_en": ["From the end of the territorial sea", "From the baseline", "From the contiguous zone", "From international waters"],
+        "answer": 0,
+        "explanation": "नोट्स के अनुसार, EEZ वहाँ से शुरू होता है जहाँ प्रादेशिक समुद्र समाप्त होता है।",
+        "explanation_en": "According to the notes, the EEZ begins where the territorial sea ends."
+    },
+    {
+        "q": "सट्टनिहित क्षेत्र कितने समुद्री मील तक फैला होता है?",
+        "q_en": "How far does the contiguous zone extend?",
+        "options": ["12 समुद्री मील", "24 समुद्री मील", "200 समुद्री मील", "100 समुद्री मील"],
+        "options_en": ["12 nautical miles", "24 nautical miles", "200 nautical miles", "100 nautical miles"],
+        "answer": 1,
+        "explanation": "नोट्स में उल्लेख है कि सट्टनिहित क्षेत्र आधार रेखा से 24 समुद्री मील तक फैला होता है।",
+        "explanation_en": "The notes mention that the contiguous zone extends up to 24 nautical miles from the baseline."
+    },
+    {
+        "q": "भारत में वित्तीय वर्ष कब शुरू और समाप्त होता है?",
+        "q_en": "When does the financial year in India start and end?",
+        "options": ["1 जनवरी से 31 दिसंबर", "1 अप्रैल से 31 मार्च", "1 जुलाई से 30 जून", "1 अक्टूबर से 30 सितंबर"],
+        "options_en": ["1 January to 31 December", "1 April to 31 March", "1 July to 30 June", "1 October to 30 September"],
+        "answer": 1,
+        "explanation": "नोट्स के अनुसार, भारत में वित्तीय वर्ष 1 अप्रैल से शुरू होकर 31 मार्च को समाप्त होता है।",
+        "explanation_en": "According to the notes, the financial year in India starts on 1 April and ends on 31 March."
+    },
+    {
+        "q": "सर रिचर्ड स्टोन को किसके लिए नोबेल पुरस्कार मिला?",
+        "q_en": "For what was Sir Richard Stone awarded the Nobel Prize?",
+        "options": ["दोहरी प्रविष्टि लेखांकन", "राष्ट्रीय खातों का मानकीकरण", "जीडीपी की गणना", "आर्थिक नीति विश्लेषण"],
+        "options_en": ["Double-entry accounting", "Standardization of national accounts", "GDP calculation", "Economic policy analysis"],
+        "answer": 1,
+        "explanation": "नोट्स में कहा गया है कि सर रिचर्ड स्टोन को दोहरी प्रविष्टि लेखांकन के आधार पर राष्ट्रीय खातों के मानकीकरण के लिए नोबेल पुरस्कार मिला।",
+        "explanation_en": "The notes state that Sir Richard Stone received the Nobel Prize for standardizing national accounts based on double-entry accounting."
+    },
+    {
+        "q": "1953 SNA में कितने मानक खातों का सेट शामिल था?",
+        "q_en": "How many standard accounts were included in the 1953 SNA?",
+        "options": ["6", "12", "8", "10"],
+        "options_en": ["6", "12", "8", "10"],
+        "answer": 0,
+        "explanation": "नोट्स के अनुसार, 1953 SNA में छह मानक खातों का एक सेट शामिल था।",
+        "explanation_en": "According to the notes, the 1953 SNA included a set of six standard accounts."
+    },
+    {
+        "q": "राष्ट्रीय आय समिति की अंतिम रिपोर्ट पर हस्ताक्षर कब किए गए?",
+        "q_en": "When was the final report of the National Income Committee signed?",
+        "options": ["15 अप्रैल 1951", "14 फरवरी 1954", "26 दिसंबर 1950", "23 जनवरी 1951"],
+        "options_en": ["15 April 1951", "14 February 1954", "26 December 1950", "23 January 1951"],
+        "answer": 1,
+        "explanation": "नोट्स में उल्लेख है कि राष्ट्रीय आय समिति की अंतिम रिपोर्ट पर 14 फरवरी 1954 को हस्ताक्षर किए गए।",
+        "explanation_en": "The notes mention that the final report of the National Income Committee was signed on 14 February 1954."
+    },
+
+    // Medium Difficulty Questions
+    {
+        "level": "Medium Difficulty",
+        "q": "दादाभाई नौरोजी ने प्रति व्यक्ति आय का अनुमान कितना लगाया था?",
+        "q_en": "What was Dadabhai Naoroji's estimate of per capita income?",
+        "options": ["20 रुपये", "225 रुपये", "340 रुपये", "8710 रुपये"],
+        "options_en": ["20 rupees", "225 rupees", "340 rupees", "8710 rupees"],
+        "answer": 0,
+        "explanation": "नोट्स के अनुसार, दादाभाई नौरोजी ने प्रति व्यक्ति आय का अनुमान 20 रुपये लगाया था। यह उनके समय में भारत की आर्थिक स्थिति को दर्शाता है।",
+        "explanation_en": "According to the notes, Dadabhai Naoroji estimated the per capita income at 20 rupees, reflecting the economic conditions of that time."
+    },
+    {
+        "q": "2024 में भारत विश्व स्तर पर कौन सी सबसे बड़ी अर्थव्यवस्था है?",
+        "q_en": "In 2024, what is India's rank among the world's largest economies?",
+        "options": ["तीसरी", "चौथी", "पांचवीं", "छठी"],
+        "options_en": ["Third", "Fourth", "Fifth", "Sixth"],
+        "answer": 2,
+        "explanation": "नोट्स में उल्लेख है कि 2024 में भारत विश्व स्तर पर पांचवीं सबसे बड़ी अर्थव्यवस्था है।",
+        "explanation_en": "The notes state that in 2024, India is the fifth largest economy globally."
+    },
+    {
+        "q": "IMF के अनुसार, भारत 2027 तक विश्व में कौन सी सबसे बड़ी अर्थव्यवस्था बन सकता है?",
+        "q_en": "According to the IMF, which rank is India expected to achieve among the world's largest economies by 2027?",
+        "options": ["दूसरी", "तीसरी", "चौथी", "पांचवीं"],
+        "options_en": ["Second", "Third", "Fourth", "Fifth"],
+        "answer": 1,
+        "explanation": "नोट्स के अनुसार, IMF का अनुमान है कि 2027 तक भारत जर्मनी को पीछे छोड़कर विश्व में तीसरी सबसे बड़ी अर्थव्यवस्था बन जाएगा।",
+        "explanation_en": "According to the notes, the IMF estimates that by 2027, India will surpass Germany to become the third largest economy in the world."
+    },
+    {
+        "q": "राष्ट्रीय आय समिति (NIC) का मुख्य उद्देश्य क्या था?",
+        "q_en": "What was the main purpose of the National Income Committee (NIC)?",
+        "options": ["राष्ट्रीय आय की गणना और डेटा संकलन", "आर्थिक नीतियों का निर्माण", "कर संग्रह में सुधार", "बेरोजगारी दर का अनुमान"],
+        "options_en": ["Calculation of national income and data collection", "Formulation of economic policies", "Improvement in tax collection", "Estimation of unemployment rate"],
+        "answer": 0,
+        "explanation": "नोट्स में कहा गया है कि NIC की स्थापना 1949 में राष्ट्रीय आय की गणना और स्वतंत्रता के बाद डेटा संकलन के लिए की गई थी।",
+        "explanation_en": "The notes state that the NIC was established in 1949 to calculate national income and collect data post-independence."
+    },
+    {
+        "q": "राष्ट्रीय आय समिति ने अपनी पहली रिपोर्ट में प्रति व्यक्ति आय कितनी आंकी थी?",
+        "q_en": "What was the per capita income estimated in the first report of the National Income Committee?",
+        "options": ["20 रुपये", "225 रुपये", "340 रुपये", "8710 रुपये"],
+        "options_en": ["20 rupees", "225 rupees", "340 rupees", "8710 rupees"],
+        "answer": 1,
+        "explanation": "नोट्स के अनुसार, राष्ट्रीय आय समिति की पहली रिपोर्ट में 1948-49 के लिए प्रति व्यक्ति आय 225 रुपये आंकी गई थी।",
+        "explanation_en": "According to the notes, the first report of the National Income Committee estimated the per capita income for 1948-49 at 225 rupees."
+    },
+    {
+        "q": "केंद्रीय सांख्यिकी कार्यालय (CSO) किस मंत्रालय के अधीन कार्य करता है?",
+        "q_en": "Under which ministry does the Central Statistical Office (CSO) operate?",
+        "options": ["वित्त मंत्रालय", "सांख्यिकी और कार्यक्रम कार्यान्वयन मंत्रालय", "गृह मंत्रालय", "वाणिज्य मंत्रालय"],
+        "options_en": ["Ministry of Finance", "Ministry of Statistics and Programme Implementation", "Ministry of Home Affairs", "Ministry of Commerce"],
+        "answer": 1,
+        "explanation": "नोट्स में उल्लेख है कि CSO सांख्यिकी और कार्यक्रम कार्यान्वयन मंत्रालय (MoSPI) के अधीन कार्य करता है।",
+        "explanation_en": "The notes mention that the CSO operates under the Ministry of Statistics and Programme Implementation (MoSPI)."
+    },
+    {
+        "q": "CSO राष्ट्रीय आय की गणना के लिए किन विधियों का उपयोग करता है?",
+        "q_en": "Which methods does the CSO use to calculate national income?",
+        "options": ["उत्पाद, आय और व्यय", "उत्पाद और आय", "आय और व्यय", "उत्पाद और व्यय"],
+        "options_en": ["Production, Income, and Expenditure", "Production and Income", "Income and Expenditure", "Production and Expenditure"],
+        "answer": 0,
+        "explanation": "नोट्स के अनुसार, CSO राष्ट्रीय आय की गणना के लिए उत्पाद, आय और व्यय विधियों का उपयोग करता है।",
+        "explanation_en": "According to the notes, the CSO uses the Production, Income, and Expenditure methods to calculate national income."
+    },
+    {
+        "q": "सी. रंगराजन समिति ने क्या सिफारिश की थी?",
+        "q_en": "What did the C. Rangarajan Committee recommend?",
+        "options": ["CSO और NSSO का विलय", "राष्ट्रीय आय समिति का गठन", "जीडीपी की गणना में सुधार", "कर संरचना में सुधार"],
+        "options_en": ["Merger of CSO and NSSO", "Formation of the National Income Committee", "Improvement in GDP calculation", "Reform in tax structure"],
+        "answer": 0,
+        "explanation": "नोट्स में कहा गया है कि सी. रंगराजन समिति ने CSO और NSSO का विलय कर NSO बनाने की सिफारिश की थी।",
+        "explanation_en": "The notes state that the C. Rangarajan Committee recommended the merger of CSO and NSSO to form the NSO."
+    },
+    {
+        "q": "NSO के गठन का मुख्य उद्देश्य क्या था?",
+        "q_en": "What was the main objective of forming the NSO?",
+        "options": ["डेटा संग्रहण और प्रसार में सुधार", "कर संग्रह में वृद्धि", "बेरोजगारी दर को कम करना", "आर्थिक नीतियों का निर्माण"],
+        "options_en": ["Improve data collection and dissemination", "Increase tax collection", "Reduce unemployment rate", "Formulate economic policies"],
+        "answer": 0,
+        "explanation": "नोट्स के अनुसार, NSO का गठन डेटा संग्रहण और प्रसार में सुधार करने और नोडल कार्यों को मजबूत करने के लिए किया गया था।",
+        "explanation_en": "According to the notes, the NSO was formed to improve data collection and dissemination and strengthen nodal functions."
+    },
+    {
+        "q": "सर रिचर्ड स्टोन को किसके द्वारा नाइटहुड से सम्मानित किया गया?",
+        "q_en": "Who conferred knighthood on Sir Richard Stone?",
+        "options": ["महारानी एलिजाबेथ द्वितीय", "संयुक्त राष्ट्र", "भारतीय सरकार", "प्रोफेसर पी.सी. महालनोबिस"],
+        "options_en": ["Queen Elizabeth II", "United Nations", "Government of India", "Professor P.C. Mahalanobis"],
+        "answer": 0,
+        "explanation": "नोट्स में उल्लेख है कि सर रिचर्ड स्टोन को 1978 में महारानी एलिजाबेथ द्वितीय द्वारा नाइटहुड से सम्मानित किया गया था।",
+        "explanation_en": "The notes mention that Sir Richard Stone was knighted by Queen Elizabeth II in 1978."
+    },
+    {
+        "q": "सकल घरेलू उत्पाद (GDP) क्या मापता है?",
+        "q_en": "What does Gross Domestic Product (GDP) measure?",
+        "options": ["किसी देश में उत्पादित अंतिम वस्तुओं और सेवाओं का मौद्रिक मूल्य", "किसी देश का कुल निर्यात", "किसी देश का कुल आयात", "किसी देश की कुल बचत"],
+        "options_en": ["Monetary value of final goods and services produced in a country", "Total exports of a country", "Total imports of a country", "Total savings of a country"],
+        "answer": 0,
+        "explanation": "नोट्स के अनुसार, GDP किसी देश में एक निश्चित अवधि में उत्पादित अंतिम वस्तुओं और सेवाओं के मौद्रिक मूल्य को मापता है।",
+        "explanation_en": "According to the notes, GDP measures the monetary value of final goods and services produced in a country within a specific period."
+    },
+    {
+        "q": "GDP की गणना के लिए सूत्र क्या है?",
+        "q_en": "What is the formula for calculating GDP?",
+        "options": ["निजी उपभोग + सकल निजी निवेश + सरकारी निवेश + सरकारी खर्च + (निर्यात - आयात)", "निजी उपभोग + सरकारी खर्च", "निर्यात - आयात", "सकल निजी निवेश + सरकारी निवेश"],
+        "options_en": ["Private consumption + Gross private investment + Government investment + Government spending + (Exports - Imports)", "Private consumption + Government spending", "Exports - Imports", "Gross private investment + Government investment"],
+        "answer": 0,
+        "explanation": "नोट्स में GDP का सूत्र दिया गया है: निजी उपभोग + सकल निजी निवेश + सरकारी निवेश + सरकारी खर्च + (निर्यात - आयात)।",
+        "explanation_en": "The notes provide the GDP formula: Private consumption + Gross private investment + Government investment + Government spending + (Exports - Imports)."
+    },
+    {
+        "q": "अंतिम माल और मध्यवर्ती माल में क्या अंतर है?",
+        "q_en": "What is the difference between final goods and intermediate goods?",
+        "options": ["अंतिम माल उपभोक्ताओं द्वारा उपयोग किए जाते हैं, मध्यवर्ती माल अंतिम माल बनाने के लिए", "अंतिम माल उत्पादकों द्वारा उपयोग किए जाते हैं, मध्यवर्ती माल उपभोक्ताओं द्वारा", "अंतिम माल निर्यात किए जाते हैं, मध्यवर्ती माल आयात किए जाते हैं", "अंतिम माल सस्ते होते हैं, मध्यवर्ती माल महंगे"],
+        "options_en": ["Final goods are used by consumers, intermediate goods are used to produce final goods", "Final goods are used by producers, intermediate goods by consumers", "Final goods are exported, intermediate goods are imported", "Final goods are cheaper, intermediate goods are expensive"],
+        "answer": 0,
+        "explanation": "नोट्स के अनुसार, अंतिम माल उपभोक्ताओं द्वारा उपयोग के लिए तैयार होते हैं, जबकि मध्यवर्ती माल अंतिम माल बनाने के लिए उपयोग किए जाते हैं।",
+        "explanation_en": "According to the notes, final goods are ready for use by consumers, while intermediate goods are used to produce final goods."
+    },
+    {
+        "q": "दोहरी गणना की समस्या कब होती है?",
+        "q_en": "When does the problem of double counting occur?",
+        "options": ["जब किसी वस्तु या सेवा का मूल्य एक से अधिक बार गिना जाता है", "जब केवल अंतिम माल की गणना की जाती है", "जब केवल मध्यवर्ती माल की गणना की जाती है", "जब निर्यात और आयात की गणना की जाती है"],
+        "options_en": ["When the value of a good or service is counted more than once", "When only final goods are counted", "When only intermediate goods are counted", "When exports and imports are counted"],
+        "answer": 0,
+        "explanation": "नोट्स में कहा गया है कि दोहरी गणना तब होती है जब किसी वस्तु या सेवा का मूल्य एक से अधिक बार गिना जाता है, जिससे गलत अनुमान लग सकता है।",
+        "explanation_en": "The notes state that double counting occurs when the value of a good or service is counted more than once, leading to an incorrect estimation."
+    },
+    {
+        "q": "दोहरी गणना से बचने के लिए कौन सी विधि का उपयोग किया जा सकता है?",
+        "q_en": "Which method can be used to avoid double counting?",
+        "options": ["अंतिम आउटपुट विधि", "मध्यवर्ती आउटपुट विधि", "आय विधि", "व्यय विधि"],
+        "options_en": ["Final output method", "Intermediate output method", "Income method", "Expenditure method"],
+        "answer": 0,
+        "explanation": "नोट्स के अनुसार, दोहरी गणना से बचने के लिए केवल अंतिम वस्तुओं और सेवाओं के मूल्य की गणना की जानी चाहिए, जिसे अंतिम आउटपुट विधि कहा जाता है।",
+        "explanation_en": "According to the notes, to avoid double counting, only the value of final goods and services should be calculated, known as the final output method."
+    },
+    {
+        "q": "मूल्य-वर्धित विधि में क्या आकलन किया जाता है?",
+        "q_en": "What is assessed in the value-added method?",
+        "options": ["उत्पादन के प्रत्येक चरण में कुल वर्धित मूल्य", "केवल अंतिम माल का मूल्य", "केवल मध्यवर्ती माल का मूल्य", "निर्यात का मूल्य"],
+        "options_en": ["Total value added at each stage of production", "Value of only final goods", "Value of only intermediate goods", "Value of exports"],
+        "answer": 0,
+        "explanation": "नोट्स में उल्लेख है कि मूल्य-वर्धित विधि में उत्पादन के प्रत्येक चरण में कुल वर्धित मूल्य का आकलन किया जाता है।",
+        "explanation_en": "The notes mention that the value-added method assesses the total value added at each stage of production."
+    },
+    {
+        "q": "भारत का विशेष आर्थिक क्षेत्र (EEZ) किसके द्वारा सुरक्षित किया जाता है?",
+        "q_en": "Who protects India's Exclusive Economic Zone (EEZ)?",
+        "options": ["भारतीय नौसेना", "भारतीय तटरक्षक", "भारतीय वायुसेना", "भारतीय सेना"],
+        "options_en": ["Indian Navy", "Indian Coast Guard", "Indian Air Force", "Indian Army"],
+        "answer": 1,
+        "explanation": "नोट्स के अनुसार, भारत का EEZ भारतीय तटरक्षक जहाजों द्वारा सुरक्षित किया जाता है।",
+        "explanation_en": "According to the notes, India's EEZ is protected by Indian Coast Guard ships."
+    },
+    {
+        "q": "UNCLOS का पूर्ण रूप क्या है?",
+        "q_en": "What is the full form of UNCLOS?",
+        "options": ["संयुक्त राष्ट्र समुद्री कानून सम्मेलन", "संयुक्त राष्ट्र सांख्यिकी आयोग", "संयुक्त राष्ट्र आर्थिक समिति", "संयुक्त राष्ट्र व्यापार संगठन"],
+        "options_en": ["United Nations Convention on the Law of the Sea", "United Nations Statistical Commission", "United Nations Economic Committee", "United Nations Trade Organization"],
+        "answer": 0,
+        "explanation": "नोट्स में उल्लेख है कि UNCLOS का अर्थ संयुक्त राष्ट्र समुद्री कानून सम्मेलन है।",
+        "explanation_en": "The notes mention that UNCLOS stands for United Nations Convention on the Law of the Sea."
+    },
+    {
+        "q": "प्रादेशिक समुद्र और EEZ में क्या अंतर है?",
+        "q_en": "What is the difference between the territorial sea and the EEZ?",
+        "options": ["प्रादेशिक समुद्र में पूर्ण संप्रभुता, EEZ में सीमित संप्रभु अधिकार", "प्रादेशिक समुद्र में सीमित संप्रभुता, EEZ में पूर्ण संप्रभुता", "प्रादेशिक समुद्र अंतरराष्ट्रीय जल है, EEZ राष्ट्रीय जल है", "दोनों में कोई अंतर नहीं है"],
+        "options_en": ["Territorial sea has full sovereignty, EEZ has limited sovereign rights", "Territorial sea has limited sovereignty, EEZ has full sovereignty", "Territorial sea is international water, EEZ is national water", "There is no difference between the two"],
+        "answer": 0,
+        "explanation": "नोट्स के अनुसार, प्रादेशिक समुद्र में पूर्ण संप्रभुता होती है, जबकि EEZ में केवल संप्रभु अधिकार होते हैं, जो समुद्र की सतह के नीचे के संसाधनों तक सीमित हैं।",
+        "explanation_en": "According to the notes, the territorial sea has full sovereignty, while the EEZ has only sovereign rights, limited to resources below the sea surface."
+    },
+    {
+        "q": "सामान्य निवासी से क्या तात्पर्य है?",
+        "q_en": "What is meant by a normal resident?",
+        "options": ["एक वर्ष से अधिक समय तक देश में रहने वाला व्यक्ति", "केवल देश में जन्मा व्यक्ति", "देश में केवल 6 महीने रहने वाला व्यक्ति", "विदेश में रहने वाला व्यक्ति"],
+        "options_en": ["A person residing in the country for more than one year", "A person born in the country only", "A person residing in the country for only 6 months", "A person residing abroad"],
+        "answer": 0,
+        "explanation": "नोट्स में कहा गया है कि सामान्य निवासी वह व्यक्ति या संगठन है जो सामान्यतः एक वर्ष से अधिक समय तक देश में रहता है और जिसका आर्थिक हित का केंद्र उसी देश में है।",
+        "explanation_en": "The notes state that a normal resident is a person or organization residing in the country for more than one year, with their economic interest centered in that country."
+    },
+    {
+        "q": "राष्ट्रीय लेखांकन में लेखा वर्ष का क्या अर्थ है?",
+        "q_en": "What is meant by the accounting year in national accounting?",
+        "options": ["वह वित्तीय वर्ष जिसमें आर्थिक डेटा संकलित किया जाता है", "वह वर्ष जिसमें कर संग्रह होता है", "वह वर्ष जिसमें निर्यात होता है", "वह वर्ष जिसमें आयात होता है"],
+        "options_en": ["The financial year in which economic data is compiled", "The year in which taxes are collected", "The year in which exports occur", "The year in which imports occur"],
+        "answer": 0,
+        "explanation": "नोट्स के अनुसार, लेखा वर्ष वह वित्तीय वर्ष है जिसमें कोई देश अपने आर्थिक डेटा संकलित करता है।",
+        "explanation_en": "According to the notes, the accounting year is the financial year in which a country compiles its economic data."
+    },
+    {
+        "q": "1953 SNA को किसके तत्वावधान में प्रकाशित किया गया था?",
+        "q_en": "Under whose auspices was the 1953 SNA published?",
+        "options": ["संयुक्त राष्ट्र सांख्यिकी आयोग", "अंतरराष्ट्रीय मुद्रा कोष", "विश्व बैंक", "भारतीय सांख्यिकी संस्थान"],
+        "options_en": ["United Nations Statistical Commission", "International Monetary Fund", "World Bank", "Indian Statistical Institute"],
+        "answer": 0,
+        "explanation": "नोट्स में उल्लेख है कि 1953 SNA को संयुक्त राष्ट्र सांख्यिकी आयोग (UNSC) के तत्वावधान में प्रकाशित किया गया था।",
+        "explanation_en": "The notes mention that the 1953 SNA was published under the auspices of the United Nations Statistical Commission (UNSC)."
+    },
+    {
+        "q": "राष्ट्रीय आय समिति ने डेटा की गुणवत्ता में सुधार के लिए क्या सुझाया था?",
+        "q_en": "What did the National Income Committee suggest to improve data quality?",
+        "options": ["उपलब्ध डेटा की गुणवत्ता में सुधार के उपाय", "केवल अंतिम माल की गणना", "केवल मध्यवर्ती माल की गणना", "निर्यात और आयात की गणना"],
+        "options_en": ["Measures to improve the quality of available data", "Counting only final goods", "Counting only intermediate goods", "Counting exports and imports"],
+        "answer": 0,
+        "explanation": "नोट्स के अनुसार, NIC ने उपलब्ध डेटा की गुणवत्ता में सुधार के उपाय सुझाए थे।",
+        "explanation_en": "According to the notes, the NIC suggested measures to improve the quality of available data."
+    },
+    {
+        "q": "प्रोफेसर साइमन कुजनेत्स ने राष्ट्रीय आय समिति को कब सलाह दी थी?",
+        "q_en": "When did Professor Simon Kuznets provide advisory assistance to the National Income Committee?",
+        "options": ["दिसंबर 1950", "अप्रैल 1951", "फरवरी 1954", "जनवरी 1955"],
+        "options_en": ["December 1950", "April 1951", "February 1954", "January 1955"],
+        "answer": 0,
+        "explanation": "नोट्स में कहा गया है कि प्रोफेसर साइमन कुजनेत्स ने दिसंबर 1950 में सलाहकारी सहायता प्रदान की थी।",
+        "explanation_en": "The notes state that Professor Simon Kuznets provided advisory assistance in December 1950."
+    },
+    {
+        "q": "भारत में प्रादेशिक जल में क्या शामिल होता है?",
+        "q_en": "What is included in India's territorial waters?",
+        "options": ["समुद्र तल, उप-भूतल और हवाई क्षेत्र", "केवल समुद्र तल", "केवल हवाई क्षेत्र", "केवल उप-भूतल"],
+        "options_en": ["Seabed, subsoil, and airspace", "Only the seabed", "Only the airspace", "Only the subsoil"],
+        "answer": 0,
+        "explanation": "नोट्स के अनुसार, प्रादेशिक जल में समुद्र तल, उप-भूतल और उसके ऊपर का हवाई क्षेत्र शामिल होता है।",
+        "explanation_en": "According to the notes, territorial waters include the seabed, subsoil, and the airspace above it."
+    },
+
+    // Confusing/Tricky Questions
+    {
+        "level": "Confusing/Tricky",
+        "q": "दादाभाई नौरोजी ने प्रति व्यक्ति आय का अनुमान 20 रुपये लगाया, लेकिन राष्ट्रीय आय समिति ने इसे कितना आंका?",
+        "q_en": "Dadabhai Naoroji estimated per capita income at 20 rupees, but what did the National Income Committee estimate it to be?",
+        "options": ["20 रुपये", "225 रुपये", "340 रुपये", "8710 रुपये"],
+        "options_en": ["20 rupees", "225 rupees", "340 rupees", "8710 rupees"],
+        "answer": 1,
+        "explanation": "नोट्स में उल्लेख है कि दादाभाई नौरोजी ने प्रति व्यक्ति आय 20 रुपये आंकी थी, लेकिन राष्ट्रीय आय समिति ने 1948-49 के लिए इसे 225 रुपये आंका। यह भ्रमित कर सकता है क्योंकि दोनों अनुमान अलग-अलग समय के हैं।",
+        "explanation_en": "The notes mention that Dadabhai Naoroji estimated per capita income at 20 rupees, but the National Income Committee estimated it at 225 rupees for 1948-49. This can be confusing due to the different time periods."
+    },
+    {
+        "q": "राष्ट्रीय आय समिति की स्थापना 1949 में हुई, लेकिन इसकी पहली रिपोर्ट कब प्रकाशित हुई?",
+        "q_en": "The National Income Committee was established in 1949, but when was its first report published?",
+        "options": ["1949", "1951", "1954", "1955"],
+        "options_en": ["1949", "1951", "1954", "1955"],
+        "answer": 1,
+        "explanation": "नोट्स के अनुसार, NIC की स्थापना 1949 में हुई थी, लेकिन इसकी पहली रिपोर्ट 15 अप्रैल 1951 को प्रकाशित हुई। तारीखों का अंतर भ्रम पैदा कर सकता है।",
+        "explanation_en": "According to the notes, the NIC was established in 1949, but its first report was published on 15 April 1951. The difference in dates can cause confusion."
+    },
+    {
+        "q": "CSO ने राष्ट्रीय आय का अनुमान 1955 में शुरू किया, लेकिन पहला SNA कब जारी हुआ?",
+        "q_en": "The CSO began estimating national income in 1955, but when was the first SNA issued?",
+        "options": ["1953", "1955", "1968", "1993"],
+        "options_en": ["1953", "1955", "1968", "1993"],
+        "answer": 0,
+        "explanation": "नोट्स में कहा गया है कि CSO ने 1955 में राष्ट्रीय आय का अनुमान शुरू किया, लेकिन पहला SNA 1953 में जारी हुआ था। यह भ्रमित कर सकता है क्योंकि SNA पहले जारी हुआ।",
+        "explanation_en": "The notes state that the CSO began estimating national income in 1955, but the first SNA was issued in 1953. This can be confusing as the SNA was issued earlier."
+    },
+    {
+        "q": "सर रिचर्ड स्टोन को 1978 में नोबेल पुरस्कार मिला, लेकिन उन्हें किस अन्य सम्मान से नवाजा गया?",
+        "q_en": "Sir Richard Stone received the Nobel Prize in 1978, but what other honor was he awarded?",
+        "options": ["नाइटहुड", "भारत रत्न", "पद्म भूषण", "कोई अन्य सम्मान नहीं"],
+        "options_en": ["Knighthood", "Bharat Ratna", "Padma Bhushan", "No other honor"],
+        "answer": 0,
+        "explanation": "नोट्स में उल्लेख है कि सर रिचर्ड स्टोन को 1978 में महारानी एलिजाबेथ द्वितीय द्वारा नाइटहुड से सम्मानित किया गया। नोबेल और नाइटहुड का एक ही वर्ष में होना भ्रमित कर सकता है।",
+        "explanation_en": "The notes mention that Sir Richard Stone was knighted by Queen Elizabeth II in 1978. The occurrence of both the Nobel Prize and knighthood in the same year can be confusing."
+    },
+    {
+        "q": "प्रादेशिक समुद्र और सट्टनिहित क्षेत्र में क्या समानता है?",
+        "q_en": "What is common between the territorial sea and the contiguous zone?",
+        "options": ["दोनों में पूर्ण संप्रभुता होती है", "दोनों आधार रेखा से शुरू होते हैं", "दोनों में केवल संसाधनों पर अधिकार होता है", "दोनों अंतरराष्ट्रीय जल हैं"],
+        "options_en": ["Both have full sovereignty", "Both start from the baseline", "Both have rights only over resources", "Both are international waters"],
+        "answer": 1,
+        "explanation": "नोट्स के अनुसार, प्रादेशिक समुद्र और सट्टनिहित क्षेत्र दोनों आधार रेखा से मापे जाते हैं, लेकिन प्रादेशिक समुद्र 12 समुद्री मील और सट्टनिहित क्षेत्र 24 समुद्री मील तक फैला होता है। यह भ्रमित कर सकता है क्योंकि दोनों की सीमाएँ अलग हैं।",
+        "explanation_en": "According to the notes, both the territorial sea and contiguous zone are measured from the baseline, but the territorial sea extends to 12 nautical miles and the contiguous zone to 24 nautical miles. This can be confusing due to their different extents."
+    },
+    {
+        "q": "EEZ में भारत का अधिकार किस पर है?",
+        "q_en": "What rights does India have in its EEZ?",
+        "options": ["पूर्ण संप्रभुता", "प्राकृतिक संसाधनों पर संप्रभु अधिकार", "केवल नेविगेशन की स्वतंत्रता", "कोई अधिकार नहीं"],
+        "options_en": ["Full sovereignty", "Sovereign rights over natural resources", "Only freedom of navigation", "No rights"],
+        "answer": 1,
+        "explanation": "नोट्स में कहा गया है कि EEZ में भारत को प्राकृतिक संसाधनों पर संप्रभु अधिकार प्राप्त हैं, लेकिन पूर्ण संप्रभुता नहीं। यह भ्रमित कर सकता है क्योंकि प्रादेशिक समुद्र में पूर्ण संप्रभुता होती है।",
+        "explanation_en": "The notes state that in the EEZ, India has sovereign rights over natural resources, but not full sovereignty. This can be confusing as the territorial sea has full sovereignty."
+    },
+    {
+        "q": "1953 SNA में कितनी मानक तालिकाएँ शामिल थीं?",
+        "q_en": "How many standard tables were included in the 1953 SNA?",
+        "options": ["6", "12", "8", "10"],
+        "options_en": ["6", "12", "8", "10"],
+        "answer": 1,
+        "explanation": "नोट्स के अनुसार, 1953 SNA में 12 मानक तालिकाओं का एक सेट शामिल था। यह भ्रमित कर सकता है क्योंकि इसमें 6 मानक खाते भी शामिल थे।",
+        "explanation_en": "According to the notes, the 1953 SNA included a set of 12 standard tables. This can be confusing as it also included 6 standard accounts."
+    },
+    {
+        "q": "राष्ट्रीय आय समिति की बैठकों में साइमन कुजनेत्स ने कब भाग लिया?",
+        "q_en": "When did Simon Kuznets participate in the meetings of the National Income Committee?",
+        "options": ["26 दिसंबर 1950 से 23 जनवरी 1951", "15 अप्रैल 1951", "14 फरवरी 1954", "23 मई 2019"],
+        "options_en": ["26 December 1950 to 23 January 1951", "15 April 1951", "14 February 1954", "23 May 2019"],
+        "answer": 0,
+        "explanation": "नोट्स में उल्लेख है कि साइमन कुजनेत्स ने 26 दिसंबर 1950 और 23 जनवरी 1951 के बीच NIC की 17 बैठकों में भाग लिया। तारीखों का विशिष्ट उल्लेख भ्रमित कर सकता है।",
+        "explanation_en": "The notes mention that Simon Kuznets participated in 17 meetings of the NIC between 26 December 1950 and 23 January 1951. The specific mention of dates can be confusing."
+    },
+    {
+        "q": "CSO और NSSO का विलय कब हुआ?",
+        "q_en": "When did the merger of CSO and NSSO take place?",
+        "options": ["1955", "2019", "1953", "1968"],
+        "options_en": ["1955", "2019", "1953", "1968"],
+        "answer": 1,
+        "explanation": "नोट्स के अनुसार, CSO और NSSO का विलय 23 मई 2019 को हुआ। यह भ्रमित कर सकता है क्योंकि CSO 1955 से कार्यरत था।",
+        "explanation_en": "According to the notes, the merger of CSO and NSSO took place on 23 May 2019. This can be confusing as the CSO was operational since 1955."
+    },
+    {
+        "q": "GDP की गणना कितनी अवधि के लिए की जा सकती है?",
+        "q_en": "For what periods can GDP be calculated?",
+        "options": ["केवल वार्षिक", "त्रैमासिक, मासिक, अर्ध-वार्षिक या वार्षिक", "केवल त्रैमासिक", "केवल मासिक"],
+        "options_en": ["Only annually", "Quarterly, monthly, semi-annually, or annually", "Only quarterly", "Only monthly"],
+        "answer": 1,
+        "explanation": "नोट्स में कहा गया है कि GDP की गणना त्रैमासिक, मासिक, अर्ध-वार्षिक या वार्षिक आधार पर की जा सकती है। यह भ्रमित कर सकता है क्योंकि सामान्यतः वार्षिक GDP की चर्चा होती है।",
+        "explanation_en": "The notes state that GDP can be calculated on a quarterly, monthly, semi-annual, or annual basis. This can be confusing as annual GDP is commonly discussed."
+    },
+
+    // Logic-based Questions
+    {
+        "level": "Logic-based",
+        "q": "यदि भारत 2025 में जापान को पीछे छोड़ देता है, तो वह विश्व की कितनी बड़ी अर्थव्यवस्था बन जाएगा?",
+        "q_en": "If India surpasses Japan in 2025, what will be its rank among the world's largest economies?",
+        "options": ["तीसरी", "चौथी", "पांचवीं", "छठी"],
+        "options_en": ["Third", "Fourth", "Fifth", "Sixth"],
+        "answer": 1,
+        "explanation": "नोट्स के अनुसार, 2025 में भारत जापान को पीछे छोड़कर 4,340 बिलियन डॉलर की नाममात्र GDP के साथ विश्व की चौथी सबसे बड़ी अर्थव्यवस्था बन जाएगा। यह तर्क पर आधारित है क्योंकि नोट्स में स्पष्ट रूप से चौथा स्थान उल्लेखित है।",
+        "explanation_en": "According to the notes, in 2025, India will surpass Japan to become the fourth largest economy with a nominal GDP of 4,340 billion dollars. This is logic-based as the notes explicitly mention the fourth rank."
+    },
+    {
+        "q": "यदि कोई व्यक्ति भारत में 6 महीने से कम समय तक रहता है, तो उसे सामान्य निवासी माना जाएगा?",
+        "q_en": "If a person resides in India for less than 6 months, will they be considered a normal resident?",
+        "options": ["हाँ", "नहीं", "केवल तभी जब वह भारत में जन्मा हो", "केवल तभी जब वह भारत में काम करता हो"],
+        "options_en": ["Yes", "No", "Only if they were born in India", "Only if they work in India"],
+        "answer": 1,
+        "explanation": "नोट्स के अनुसार, सामान्य निवासी वह व्यक्ति है जो एक वर्ष से अधिक समय तक देश में रहता है। इसलिए, 6 महीने से कम समय तक रहने वाला व्यक्ति सामान्य निवासी नहीं होगा।",
+        "explanation_en": "According to the notes, a normal resident is a person residing in the country for more than one year. Thus, a person staying for less than 6 months would not be a normal resident."
+    },
+    {
+        "q": "यदि दोहरी गणना से बचना है, तो क्या गणना की जानी चाहिए?",
+        "q_en": "To avoid double counting, what should be calculated?",
+        "options": ["केवल अंतिम वस्तुओं का मूल्य", "केवल मध्यवर्ती वस्तुओं का मूल्य", "दोनों का मूल्य", "निर्यात का मूल्य"],
+        "options_en": ["Only the value of final goods", "Only the value of intermediate goods", "Value of both", "Value of exports"],
+        "answer": 0,
+        "explanation": "नोट्स में कहा गया है कि दोहरी गणना से बचने के लिए केवल अंतिम वस्तुओं और सेवाओं के मूल्य की गणना की जानी चाहिए। यह तर्क पर आधारित है क्योंकि मध्यवर्ती वस्तुओं की गणना से दोहरी गणना होती है।",
+        "explanation_en": "The notes state that to avoid double counting, only the value of final goods and services should be calculated. This is logic-based as counting intermediate goods leads to double counting."
+    },
+    {
+        "q": "यदि प्रादेशिक समुद्र 12 समुद्री मील तक है, तो EEZ कहाँ से शुरू होता है?",
+        "q_en": "If the territorial sea extends to 12 nautical miles, where does the EEZ begin?",
+        "options": ["12 समुद्री मील से", "आधार रेखा से", "24 समुद्री मील से", "200 समुद्री मील से"],
+        "options_en": ["From 12 nautical miles", "From the baseline", "From 24 nautical miles", "From 200 nautical miles"],
+        "answer": 0,
+        "explanation": "नोट्स के अनुसार, EEZ प्रादेशिक समुद्र के अंत से शुरू होता है, जो 12 समुद्री मील पर है। यह तर्क पर आधारित है क्योंकि EEZ प्रादेशिक समुद्र के बाद शुरू होता है।",
+        "explanation_en": "According to the notes, the EEZ begins at the end of the territorial sea, which is at 12 nautical miles. This is logic-based as the EEZ starts after the territorial sea."
+    },
+    {
+        "q": "यदि कोई वस्तु उपभोक्ता द्वारा उपयोग के लिए तैयार है, तो उसे क्या माना जाएगा?",
+        "q_en": "If a good is ready for use by a consumer, what is it considered?",
+        "options": ["अंतिम माल", "मध्यवर्ती माल", "निर्यात माल", "आयात माल"],
+        "options_en": ["Final good", "Intermediate good", "Export good", "Import good"],
+        "answer": 0,
+        "explanation": "नोट्स के अनुसार, अंतिम माल वे हैं जो उपभोक्ताओं द्वारा उपयोग के लिए तैयार हैं। यह तर्क पर आधारित है क्योंकि उपभोक्ता द्वारा उपयोग के लिए तैयार वस्तु अंतिम माल होती है।",
+        "explanation_en": "According to the notes, final goods are those ready for use by consumers. This is logic-based as a good ready for consumer use is a final good."
+    },
+    {
+        "q": "यदि भारत 2027 तक तीसरी सबसे बड़ी अर्थव्यवस्था बन जाता है, तो उसने किस देश को पीछे छोड़ा होगा?",
+        "q_en": "If India becomes the third largest economy by 2027, which country will it have surpassed?",
+        "options": ["जापान", "जर्मनी", "संयुक्त राज्य अमेरिका", "चीन"],
+        "options_en": ["Japan", "Germany", "United States", "China"],
+        "answer": 1,
+        "explanation": "नोट्स में कहा गया है कि IMF के अनुमान के अनुसार, 2027 तक भारत जर्मनी को पीछे छोड़कर तीसरी सबसे बड़ी अर्थव्यवस्था बन जाएगा। यह तर्क पर आधारित है।",
+        "explanation_en": "The notes state that according to the IMF, by 2027, India will surpass Germany to become the third largest economy. This is logic-based."
+    },
+    {
+        "q": "यदि कोई देश अपने प्रादेशिक समुद्र में पूर्ण संप्रभुता रखता है, तो EEZ में उसके पास क्या होता है?",
+        "q_en": "If a country has full sovereignty in its territorial sea, what does it have in its EEZ?",
+        "options": ["पूर्ण संप्रभुता", "संप्रभु अधिकार", "कोई अधिकार नहीं", "केवल नेविगेशन अधिकार"],
+        "options_en": ["Full sovereignty", "Sovereign rights", "No rights", "Only navigation rights"],
+        "answer": 1,
+        "explanation": "नोट्स के अनुसार, EEZ में देश को प्राकृतिक संसाधनों पर संप्रभु अधिकार होते हैं, न कि पूर्ण संप्रभुता। यह तर्क पर आधारित है क्योंकि प्रादेशिक समुद्र और EEZ में अधिकारों का स्तर अलग है।",
+        "explanation_en": "According to the notes, in the EEZ, a country has sovereign rights over natural resources, not full sovereignty. This is logic-based as the level of rights differs between the territorial sea and EEZ."
+    },
+    {
+        "q": "यदि कोई वस्तु अंतिम माल बनाने के लिए उपयोग की जाती है, तो उसे क्या कहा जाता है?",
+        "q_en": "If a good is used to produce a final good, what is it called?",
+        "options": ["अंतिम माल", "मध्यवर्ती माल", "उपभोक्ता माल", "निर्यात माल"],
+        "options_en": ["Final good", "Intermediate good", "Consumer good", "Export good"],
+        "answer": 1,
+        "explanation": "नोट्स के अनुसार, मध्यवर्ती माल वे हैं जो अंतिम माल बनाने के लिए उपयोग किए जाते हैं। यह तर्क पर आधारित है क्योंकि मध्यवर्ती माल उत्पादन प्रक्रिया का हिस्सा होते हैं।",
+        "explanation_en": "According to the notes, intermediate goods are those used to produce final goods. This is logic-based as intermediate goods are part of the production process."
+    },
+    {
+        "q": "यदि CSO और NSSO का विलय हो गया, तो नया संगठन क्या कहलाता है?",
+        "q_en": "If CSO and NSSO merged, what is the new organization called?",
+        "options": ["राष्ट्रीय सांख्यिकी कार्यालय (NSO)", "केंद्रीय सांख्यिकी कार्यालय (CSO)", "राष्ट्रीय आय समिति (NIC)", "सांख्यिकी और कार्यक्रम कार्यान्वयन मंत्रालय (MoSPI)"],
+        "options_en": ["National Statistical Office (NSO)", "Central Statistical Office (CSO)", "National Income Committee (NIC)", "Ministry of Statistics and Programme Implementation (MoSPI)"],
+        "answer": 0,
+        "explanation": "नोट्स में कहा गया है कि CSO और NSSO का विलय 23 मई 2019 को हुआ और राष्ट्रीय सांख्यिकी कार्यालय (NSO) का गठन हुआ। यह तर्क पर आधारित है।",
+        "explanation_en": "The notes state that the merger of CSO and NSSO on 23 May 2019 resulted in the formation of the National Statistical Office (NSO). This is logic-based."
+    },
+    {
+        "q": "यदि कोई वस्तु दो बार गिनी जाती है, तो यह किस समस्या को जन्म देता है?",
+        "q_en": "If a good is counted twice, what problem does it create?",
+        "options": ["दोहरी गणना", "मूल्य-वर्धित गणना", "अंतिम आउटपुट गणना", "आय गणना"],
+        "options_en": ["Double counting", "Value-added counting", "Final output counting", "Income counting"],
+        "answer": 0,
+        "explanation": "नोट्स के अनुसार, जब किसी वस्तु या सेवा का मूल्य एक से अधिक बार गिना जाता है, तो यह दोहरी गणना की समस्या को जन्म देता है। यह तर्क पर आधारित है।",
+        "explanation_en": "According to the notes, when the value of a good or service is counted more than once, it leads to the problem of double counting. This is logic-based."
+    },
+    {
+        "q": "यदि भारत का EEZ 2.37 मिलियन वर्ग किलोमीटर है, तो यह किसके द्वारा परिभाषित किया गया है?",
+        "q_en": "If India's EEZ is 2.37 million square kilometers, by what is it defined?",
+        "options": ["UNCLOS", "राष्ट्रीय आय समिति", "CSO", "IMF"],
+        "options_en": ["UNCLOS", "National Income Committee", "CSO", "IMF"],
+        "answer": 0,
+        "explanation": "नोट्स के अनुसार, भारत का EEZ 1982 के संयुक्त राष्ट्र समुद्री कानून सम्मेलन (UNCLOS) के अनुसार परिभाषित है। यह तर्क पर आधारित है क्योंकि EEZ की परिभाषा UNCLOS से आती है।",
+        "explanation_en": "According to the notes, India's EEZ is defined under the 1982 United Nations Convention on the Law of the Sea (UNCLOS). This is logic-based as the EEZ definition comes from UNCLOS."
+    },
+    {
+        "q": "यदि प्रादेशिक समुद्र में पूर्ण संप्रभुता है, तो सट्टनिहित क्षेत्र में क्या होता है?",
+        "q_en": "If the territorial sea has full sovereignty, what exists in the contiguous zone?",
+        "options": ["पूर्ण संप्रभुता", "सीमित नियंत्रण", "कोई नियंत्रण नहीं", "केवल संसाधनों पर अधिकार"],
+        "options_en": ["Full sovereignty", "Limited control", "No control", "Only resource rights"],
+        "answer": 1,
+        "explanation": "नोट्स के अनुसार, सट्टनिहित क्षेत्र में राज्य के पास सीमा शुल्क, कराधान, आव्रजन और प्रदूषण से संबंधित कानूनों को लागू करने का सीमित नियंत्रण होता है। यह तर्क पर आधारित है।",
+        "explanation_en": "According to the notes, in the contiguous zone, the state has limited control to enforce laws related to customs, taxation, immigration, and pollution. This is logic-based."
+    },
+    {
+        "q": "यदि अंतिम माल उपभोक्ताओं द्वारा खरीदा जाता है, तो मध्यवर्ती माल का उपयोग कौन करता है?",
+        "q_en": "If final goods are purchased by consumers, who uses intermediate goods?",
+        "options": ["उपभोक्ता", "उत्पादक", "सरकार", "निर्यातक"],
+        "options_en": ["Consumers", "Producers", "Government", "Exporters"],
+        "answer": 1,
+        "explanation": "नोट्स के अनुसार, मध्यवर्ती माल का उपयोग उत्पादक अंतिम माल बनाने के लिए करते हैं। यह तर्क पर आधारित है क्योंकि मध्यवर्ती माल उत्पादन प्रक्रिया में उपयोग होते हैं।",
+        "explanation_en": "According to the notes, intermediate goods are used by producers to create final goods. This is logic-based as intermediate goods are used in the production process."
+    },
+    {
+        "q": "यदि कोई देश अपने EEZ में प्राकृतिक संसाधनों पर अधिकार रखता है, तो उसे और क्या सम्मान करना चाहिए?",
+        "q_en": "If a country has rights over natural resources in its EEZ, what else must it respect?",
+        "options": ["अन्य देशों के नेविगेशन की स्वतंत्रता", "अन्य देशों की पूर्ण संप्रभुता", "अन्य देशों की कर नीतियाँ", "अन्य देशों की सैन्य गतिविधियाँ"],
+        "options_en": ["Freedom of navigation of other countries", "Full sovereignty of other countries", "Tax policies of other countries", "Military activities of other countries"],
+        "answer": 0,
+        "explanation": "नोट्स के अनुसार, EEZ में देश को अन्य देशों के नेविगेशन की स्वतंत्रता का सम्मान करना चाहिए। यह तर्क पर आधारित है।",
+        "explanation_en": "According to the notes, in the EEZ, a country must respect the freedom of navigation of other countries. This is logic-based."
+    },
+    {
+        "q": "यदि कोई वस्तु परिवहन लागत सहित बेची जाती है, तो दोहरी गणना से बचने के लिए क्या करना चाहिए?",
+        "q_en": "If a good is sold including transportation costs, what should be done to avoid double counting?",
+        "options": ["परिवहन लागत को अलग से नहीं जोड़ना", "परिवहन लागत को दो बार जोड़ना", "केवल परिवहन लागत की गणना करना", "परिवहन लागत को अनदेखा करना"],
+        "options_en": ["Do not add transportation costs separately", "Add transportation costs twice", "Calculate only transportation costs", "Ignore transportation costs"],
+        "answer": 0,
+        "explanation": "नोट्स में कहा गया है कि यदि परिवहन लागत पहले से ही वस्तु की कीमत में शामिल है, तो इसे दोबारा जोड़ना दोहरी गणना होगी। इसलिए, परिवहन लागत को अलग से नहीं जोड़ा जाना चाहिए।",
+        "explanation_en": "The notes state that if transportation costs are already included in the price of a good, adding them again would result in double counting. Thus, transportation costs should not be added separately."
+    },
+
+    // Hard Questions
+    {
+        "level": "Hard",
+        "q": "राष्ट्रीय आय समिति ने किन विद्वानों से सलाहकारी सहायता प्राप्त की थी?",
+        "q_en": "From which scholars did the National Income Committee receive advisory assistance?",
+        "options": ["प्रोफेसर साइमन कुजनेत्स, जे.आर.एन. स्टोन, और डॉ. जे.बी.डी. डकसेन", "प्रोफेसर पी.सी. महालनोबिस, डी.आर. गाडगिल, और वी.के.आर.वी. राव", "सर रिचर्ड स्टोन और दादाभाई नौरोजी", "कोई सलाहकारी सहायता नहीं ली गई"],
+        "options_en": ["Professor Simon Kuznets, J.R.N. Stone, and Dr. J.B.D. Dacksen", "Professor P.C. Mahalanobis, D.R. Gadgil, and V.K.R.V. Rao", "Sir Richard Stone and Dadabhai Naoroji", "No advisory assistance was taken"],
+        "answer": 0,
+        "explanation": "नोट्स में उल्लेख है कि दिसंबर 1950 में, प्रोफेसर साइमन कुजनेत्स, जे.आर.एन. स्टोन, और डॉ. जे.बी.डी. डकसेन से सलाहकारी सहायता प्राप्त की गई थी। यह कठिन है क्योंकि इसमें विशिष्ट नामों को याद रखना पड़ता है।",
+        "explanation_en": "The notes mention that in December 1950, advisory assistance was received from Professor Simon Kuznets, J.R.N. Stone, and Dr. J.B.D. Dacksen. This is hard as it requires recalling specific names."
+    },
+    {
+        "q": "1953 SNA में क्या शामिल था?",
+        "q_en": "What was included in the 1953 SNA?",
+        "options": ["छह मानक खाते और 12 मानक तालिकाएँ", "छह मानक खाते और छह मानक तालिकाएँ", "12 मानक खाते और छह मानक तालिकाएँ", "12 मानक खाते और 12 मानक तालिकाएँ"],
+        "options_en": ["Six standard accounts and 12 standard tables", "Six standard accounts and six standard tables", "12 standard accounts and six standard tables", "12 standard accounts and 12 standard tables"],
+        "answer": 0,
+        "explanation": "नोट्स के अनुसार, 1953 SNA में छह मानक खाते और 12 मानक तालिकाएँ शामिल थीं। यह कठिन है क्योंकि इसमें खातों और तालिकाओं की संख्या को सटीक रूप से याद रखना पड़ता है।",
+        "explanation_en": "According to the notes, the 1953 SNA included six standard accounts and 12 standard tables. This is hard as it requires accurately recalling the number of accounts and tables."
+    }
+]
+
+        let selectedAnswers = new Array(questions.length).fill(null);
+        let submitted = false;
+        let score = 0;
+        let totalSeconds = 0;
+        let language = 'hi';
+        let timerInterval;
+        let answerTimes = [];
+        let startTime;
+
+        function formatTime(seconds) {
+            const m = Math.floor(seconds / 60).toString().padStart(2, '0');
+            const s = (seconds % 60).toString().padStart(2, '0');
+            return `${m}:${s}`;
+        }
+
+        function startTimer() {
+            clearInterval(timerInterval);
+            timerInterval = setInterval(() => {
+                totalSeconds++;
+                document.getElementById('totalTime').innerText = formatTime(totalSeconds);
+                updateTimerBar();
+            }, 1000);
+        }
+
+        function updateTimerBar() {
+            const maxTime = 150;
+            const width = (1 - totalSeconds / maxTime) * 100;
+            let color;
+            if (totalSeconds <= 50) {
+                color = 'lightgreen';
+            } else if (totalSeconds <= 75) {
+                color = 'green';
+            } else if (totalSeconds <= 100) {
+                color = 'black';
+            } else {
+                color = 'red';
+            }
+            const fill = document.getElementById('timerBarFill');
+            fill.style.width = `${width}%`;
+            fill.style.background = color;
+            if (totalSeconds >= maxTime && !submitted) {
+                submitQuiz();
+            }
+        }
+
+        function loadQuestions() {
+            const quiz = document.getElementById('quiz');
+            const lang = document.getElementById('languageToggle').value;
+            const answered = selectedAnswers.filter(a => a !== null).length;
+            document.getElementById('progressBar').style.width = (answered / questions.length * 100) + '%';
+            document.getElementById('progressCircle').textContent = `${Math.round(answered / questions.length * 100)}%`;
+            document.getElementById('progressCircle').style.transform = 'scale(0)';
+            setTimeout(() => document.getElementById('progressCircle').style.transform = 'scale(1)', 10);
+
+            quiz.innerHTML = questions.map((q, index) => {
+                let cls = '';
+                if (selectedAnswers[index] !== null) {
+                    cls = 'answered';
+                }
+                return `
+                    <div class='card ${cls}'>
+                        <div class='question'>
+                            Q${index + 1}. ${lang === 'en' ? q.q_en : q.q}
+                            ${lang === 'both' ? `<div class='en'>Q${index + 1}. ${q.q_en}</div>` : ''}
+                        </div>
+                        <div class='options'>
+                            ${q.options.map((opt, i) => {
+                                let btnCls = '';
+                                if (selectedAnswers[index] !== null) {
+                                    if (i === q.answer) btnCls = 'correct disabled';
+                                    else if (selectedAnswers[index] === i) btnCls = 'wrong disabled';
+                                    else btnCls = 'disabled';
+                                }
+                                return `
+                                    <button class='${btnCls}' onclick='selectOption(${index}, ${i})' ${btnCls.includes('disabled') ? 'disabled' : ''}>
+                                        ${String.fromCharCode(65 + i)}) ${lang === 'en' ? q.options_en[i] : opt}
+                                        ${lang === 'both' ? `<div class='en'>${String.fromCharCode(65 + i)}) ${q.options_en[i]}</div>` : ''}
+                                    </button>`;
+                            }).join('')}
+                        </div>
+                        ${selectedAnswers[index] !== null ? `
+                            <div class='explanation ${selectedAnswers[index] !== null ? 'active' : ''}'>
+                                <b>Explanation:</b> ${lang === 'en' ? q.explanation_en : q.explanation}
+                                ${lang === 'both' ? `<div class='en'><b>Explanation:</b> ${q.explanation_en}</div>` : ''}
+                            </div>` : ''}
+                    </div>`;
+            }).join('');
+            document.getElementById('score').innerText = `Score: ${score} / ${questions.length}`;
+        }
+
+        function selectOption(qIndex, optIndex) {
+            if (submitted) return;
+            if (selectedAnswers[qIndex] !== null) return;
+
+            const endTime = Date.now();
+            const timeTaken = (endTime - startTime) / 1000; // Time in seconds
+            answerTimes[qIndex] = { time: timeTaken, correct: optIndex === questions[qIndex].answer };
+
+            selectedAnswers[qIndex] = optIndex;
+            if (optIndex === questions[qIndex].answer) {
+                score++;
+            }
+            document.getElementById('score').innerText = `Score: ${score} / ${questions.length}`;
+            loadQuestions();
+            startTime = Date.now(); // Reset start time for the next question
+        }
+
+        function submitQuiz() {
+            if (submitted) return;
+
+            selectedAnswers.forEach((answer, index) => {
+                if (answer === null) {
+                    selectedAnswers[index] = -1; // Mark unattempted
+                }
+            });
+
+            submitted = true;
+            document.getElementById('score').innerText = `Your Score: ${score} / ${questions.length} (Total Time: ${formatTime(totalSeconds)})`;
+            loadQuestions();
+            clearInterval(timerInterval);
+            setTimeout(goToDashboard, 2000);
+        }
+
+        function openRestartModal() {
+            if (submitted) {
+                alert('Cannot restart after submit');
+                return;
+            }
+            const checkboxes = document.getElementById('questionCheckboxes');
+            checkboxes.innerHTML = '';
+
+            const selectAllLabel = document.createElement('label');
+            const selectAll = document.createElement('input');
+            selectAll.type = 'checkbox';
+            selectAll.onclick = () => {
+                const cbs = document.querySelectorAll('#questionCheckboxes input[type="checkbox"]');
+                cbs.forEach(cb => {
+                    if (cb !== selectAll) cb.checked = selectAll.checked;
+                });
+            };
+            selectAllLabel.appendChild(selectAll);
+            selectAllLabel.appendChild(document.createTextNode('Select All'));
+            checkboxes.appendChild(selectAllLabel);
+            checkboxes.appendChild(document.createElement('br'));
+
+            questions.forEach((q, i) => {
+                const label = document.createElement('label');
+                const checkbox = document.createElement('input');
+                checkbox.type = 'checkbox';
+                checkbox.value = i;
+                label.appendChild(checkbox);
+                label.appendChild(document.createTextNode(`Question ${i + 1}`));
+                checkboxes.appendChild(label);
+                checkboxes.appendChild(document.createElement('br'));
+            });
+
+            document.getElementById('restartModal').style.display = 'block';
+        }
+
+        function closeModal() {
+            document.getElementById('restartModal').style.display = 'none';
+        }
+
+        function applyRestart() {
+            const checkboxes = document.querySelectorAll('#questionCheckboxes input[type="checkbox"]:checked');
+            checkboxes.forEach(cb => {
+                if (cb.value !== undefined) {
+                    const idx = parseInt(cb.value);
+                    if (selectedAnswers[idx] === questions[idx].answer) {
+                        score--;
+                    }
+                    selectedAnswers[idx] = null;
+                    answerTimes[idx] = null; // Clear answer time
+                }
+            });
+
+            closeModal();
+            document.getElementById('score').innerText = `Score: ${score} / ${questions.length}`;
+            loadQuestions();
+        }
+
+        function goToQuizPage() {
+            document.getElementById('startPage').style.display = 'none';
+            document.getElementById('quizPage').style.display = 'block';
+            document.getElementById('dashboardPage').style.display = 'none';
+            startTimer();
+            loadQuestions();
+            startTime = Date.now(); // Initialize start time for the first question
+        }
+
+        function goToDashboard() {
+            document.getElementById('startPage').style.display = 'none';
+            document.getElementById('quizPage').style.display = 'none';
+            document.getElementById('dashboardPage').style.display = 'block';
+            loadDashboard();
+        }
+
+        function loadDashboard() {
+            const totalQuestions = questions.length;
+            const attempted = selectedAnswers.filter(a => a !== null && a !== -1).length;
+            const unattempted = totalQuestions - attempted;
+            const correct = score;
+            const wrong = attempted - correct;
+            const scorePercentage = (correct / totalQuestions * 100).toFixed(1) || 0;
+           const totalMarks = `${totalQuestions} / ${correct}`; // 1 mark per question
+
+            const totalTime = formatTime(totalSeconds);
+            const avgTimePerQuestion = (totalSeconds / attempted).toFixed(1) || 0;
+            const speed = (attempted / (totalSeconds / 60)).toFixed(1) || 0;
+            const accuracy = (correct / attempted * 100).toFixed(1) || 0;
+            const efficiency = accuracy > 80 ? 'High' : accuracy > 60 ? 'Medium' : 'Low';
+            const percentile = accuracy > 90 ? 'Top 15%' : accuracy > 70 ? 'Top 30%' : 'Top 50%';
+            const rank = Math.floor(Math.random() * 280) + 1; // Placeholder
+            let longestStreak = 0;
+            let currentStreak = 0;
+            selectedAnswers.forEach((answer, i) => {
+                if (answer === questions[i].answer) {
+                    currentStreak++;
+                    longestStreak = Math.max(longestStreak, currentStreak);
+                } else {
+                    currentStreak = 0;
+                }
+            });
+            const bestSection = 'History (100%)'; // Static as per quiz context
+            const weakSection = 'N/A'; // Placeholder
+            const improvement = accuracy > 80 ? '+5%' : '+2%'; // Placeholder
+            const performanceLevel = accuracy > 80 ? 'Advanced' : accuracy > 60 ? 'Intermediate' : 'Beginner';
+            const medals = accuracy > 80 ? 'Accuracy Master' : 'N/A'; // Placeholder
+            const efficiencyScore = (accuracy * 0.9).toFixed(0); // Placeholder
+            const predictedScore = (scorePercentage * 1.02).toFixed(1); // Placeholder
+            const fastestAnswer = answerTimes.filter(t => t).length ? Math.min(...answerTimes.filter(t => t).map(t => t.time)).toFixed(0) : 'N/A';
+            const slowestAnswer = answerTimes.filter(t => t).length ? Math.max(...answerTimes.filter(t => t).map(t => t.time)).toFixed(0) : 'N/A';
+            const avgTimeCorrect = answerTimes.filter(t => t && t.correct).length ? (answerTimes.filter(t => t && t.correct).reduce((sum, t) => sum + t.time, 0) / answerTimes.filter(t => t && t.correct).length).toFixed(1) : 'N/A';
+            const avgTimeWrong = answerTimes.filter(t => t && !t.correct).length ? (answerTimes.filter(t => t && !t.correct).reduce((sum, t) => sum + t.time, 0) / answerTimes.filter(t => t && !t.correct).length).toFixed(1) : 'N/A';
+            const timeEfficiency = (1 - totalSeconds / (totalQuestions * 30)).toFixed(2); // Placeholder
+            const guessRate = wrong > 0 ? ((wrong / attempted) * 100).toFixed(1) : 0;
+            const firstHalfAccuracy = selectedAnswers.slice(0, Math.ceil(totalQuestions / 2)).filter((a, i) => a === questions[i].answer).length / Math.ceil(totalQuestions / 2) * 100 || 0;
+
+            const dashboardGrid = document.getElementById('dashboardGrid');
+            dashboardGrid.innerHTML = `
+                <div class="dash-box"><h4>Total Questions</h4><p>${totalQuestions}</p></div>
+                <div class="dash-box"><h4>Attempted</h4><p>${attempted}</p></div>
+                <div class="dash-box"><h4>Unattempted</h4><p>${unattempted}</p></div>
+                <div class="dash-box"><h4>Correct</h4><p>${correct}</p></div>
+                <div class="dash-box"><h4>Wrong</h4><p>${wrong}</p></div>
+                <div class="dash-box"><h4>Score</h4><p>${scorePercentage}%</p></div>
+                <div class="dash-box"><h4>Total Marks</h4><p>${totalMarks}</p></div>
+                <div class="dash-box"><h4>Total Time</h4><p>${totalTime}</p></div>
+                <div class="dash-box"><h4>Avg Time/Q</h4><p>${avgTimePerQuestion} sec</p></div>
+                <div class="dash-box"><h4>Speed</h4><p>${speed} Q/min</p></div>
+                <div class="dash-box"><h4>Accuracy</h4><p>${accuracy}%</p></div>
+                <div class="dash-box"><h4>Efficiency</h4><p>${efficiency}</p></div>
+                <div class="dash-box"><h4>Percentile</h4><p>${percentile}</p></div>
+                <div class="dash-box"><h4>Rank</h4><p>${rank} / 1</p></div>
+                <div class="dash-box"><h4>Longest Streak</h4><p>${longestStreak} Qs</p></div>
+                <div class="dash-box"><h4>Best Section</h4><p>${bestSection}</p></div>
+                <div class="dash-box"><h4>Weak Section</h4><p>${weakSection}</p></div>
+                <div class="dash-box"><h4>Improvement</h4><p>${improvement}</p></div>
+                <div class="dash-box"><h4>Performance Level</h4><p>${performanceLevel}</p></div>
+                <div class="dash-box"><h4>Medals</h4><p>${medals}</p></div>
+                <div class="dash-box"><h4>Efficiency Score</h4><p>${efficiencyScore}</p></div>
+                <div class="dash-box"><h4>Predicted Score</h4><p>${predictedScore}%</p></div>
+                <div class="dash-box"><h4>Questions/Min</h4><p>${speed} Q/min</p></div>
+                <div class="dash-box"><h4>Fastest Answer</h4><p>${fastestAnswer} sec</p></div>
+                <div class="dash-box"><h4>Slowest Answer</h4><p>${slowestAnswer} sec</p></div>
+                <div class="dash-box"><h4>Avg Time Correct</h4><p>${avgTimeCorrect} sec</p></div>
+                <div class="dash-box"><h4>Avg Time Wrong</h4><p>${avgTimeWrong} sec</p></div>
+                <div class="dash-box"><h4>Time Efficiency</h4><p>${timeEfficiency}</p></div>
+                <div class="dash-box"><h4>Guess Rate</h4><p>${guessRate}%</p></div>
+                <div class="dash-box"><h4>First-Half Accuracy</h4><p>${firstHalfAccuracy.toFixed(1)}%</p></div>
+            `;
+        }
+
+        // Initialize
+        document.getElementById('timerContainer').addEventListener('dblclick', function() {
+            this.classList.toggle('hidden');
+        });
+
+        // Load Google Fonts
+        const link = document.createElement('link');
+        link.href = 'https://fonts.googleapis.com/css2?family=Tangerine&family=Allura&family=Poppins:wght@400;600&display=swap';
+        link.rel = 'stylesheet';
+        document.head.appendChild(link);
+    </script>
+</body>
+</html>
